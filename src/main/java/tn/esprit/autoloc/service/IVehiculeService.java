@@ -18,4 +18,6 @@ public interface IVehiculeService {
     Vehicule update(Long id, Vehicule vehicule);
 
     void deleteById(Long id);
+
+    void affecterVehiculeAAgence(Long vehiculeId, Long agenceId);
 }

@@ -1,6 +1,8 @@
 package tn.esprit.autoloc.service;
 
 import java.util.List;
+
+import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Reservation;
 
 public interface IReservationService {
@@ -14,4 +16,8 @@ public interface IReservationService {
     Reservation update(Long id, Reservation reservation);
 
     void deleteById(Long id);
+
+    Reservation annulerReservation(Reservation reservation);
+
+    Reservation creerReservation(Client client);
 }

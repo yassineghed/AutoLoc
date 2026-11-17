@@ -1,11 +1,14 @@
 package tn.esprit.autoloc.service.impl;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.domain.enums.StatutReservation;
 import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
@@ -13,11 +16,14 @@ import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.service.observer.ReservationSubject;
 
+@Builder
 @Service
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements IReservationService {
 
+    private final ReservationSubject reservationSubject;
     private final IReservationRepository reservationRepository;
     private final IClientRepository clientRepository;
     private final IVehiculeRepository vehiculeRepository;
@@ -64,6 +70,23 @@ public class ReservationServiceImpl implements IReservationService {
         reservation.setVehicule(vehicule);
 
         return reservationRepository.save(reservation);
+    }
+
+    public Reservation creerReservation(Client client) {
+        Reservation reservation = Reservation.builder()
+                .client(client)
+                .dateDebut(LocalDate.now())
+                .statut(StatutReservation.valueOf(StatutReservation.CONFIRMEE.name()))
+                .build();
+// Déclenche le process métier via le pattern Observer
+        reservationSubject.notifierConfirmation(reservation);
+        return reservation;
+    }
+
+    public Reservation annulerReservation(Reservation reservation) {
+        reservation.setStatut(StatutReservation.valueOf(StatutReservation.ANNULEE.name()));
+        reservationSubject.notifierAnnulation(reservation);
+        return reservation;
     }
 
     @Override

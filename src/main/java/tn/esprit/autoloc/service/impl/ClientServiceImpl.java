@@ -1,6 +1,8 @@
 package tn.esprit.autoloc.service.impl;
 
 import java.util.List;
+
+import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Client;
@@ -8,6 +10,7 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.service.IClientService;
 
+@Builder
 @Service
 @RequiredArgsConstructor
 public class ClientServiceImpl implements IClientService {

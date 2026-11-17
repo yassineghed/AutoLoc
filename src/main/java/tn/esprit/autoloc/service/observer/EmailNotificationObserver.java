@@ -1,17 +1,20 @@
 package tn.esprit.autoloc.service.observer;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.domain.Reservation;
 
+@Slf4j
 @Component
-public class EmailNotificationObserver implements ReservationObserver {
-
+public class EmailNotificationObserver implements IReservationObserver {
     @Override
-    public void notifier(Reservation reservation) {
-
-        System.out.println(
-                "Notification EMAIL pour la réservation : "
-                        + reservation.getIdReservation()
-        );
+    public void onReservationConfirmee(Reservation reservation) {
+        log.info("[EMAIL] Confirmation envoyee au client {} pour la reservation #{}",
+                reservation.getClient().getEmail(), reservation.getId());
+    }
+    @Override
+    public void onReservationAnnulee(Reservation reservation) {
+        log.info("[EMAIL] Annulation notifiee au client {} pour la reservation #{}",
+                reservation.getClient().getEmail(), reservation.getId());
     }
 }

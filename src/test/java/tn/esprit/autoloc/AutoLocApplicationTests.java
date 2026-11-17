@@ -11,6 +11,8 @@ import tn.esprit.autoloc.domain.enums.RoleEmploye;
 import tn.esprit.autoloc.domain.enums.StatutVehicule;
 
 import tn.esprit.autoloc.repository.*;
+import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.service.impl.ReservationServiceImpl;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -465,6 +467,26 @@ class AutoLocApplicationTests {
 
         System.out.println("Paiement supprimé avec succès.");
     }
+    // Test des observateurs de création et annulation de réservations
 
+    @Autowired
+    private IReservationService reservationService;
 
+    @Test
+    void ReservationServiceTest() {
+
+        Client client = Client.builder()
+                .idClient(31L)
+                .nom("Dupont")
+                .email("jean.dupont@gmail.com")
+                .telephone("0612345678")
+                .build();
+
+        Reservation reservation = reservationService.creerReservation(client);
+
+        System.out.println("........");
+
+        // 2. Annulation -> déclenche les observateurs d'annulation
+        reservationService.annulerReservation(reservation);
+    }
 }

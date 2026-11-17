@@ -1,14 +1,12 @@
 package tn.esprit.autoloc.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import tn.esprit.autoloc.domain.enums.StatutReservation;
 
 import java.time.LocalDate;
 
+@Builder
 @Entity
 @Table(name = "reservation")
 @Getter
@@ -41,4 +39,9 @@ public class Reservation {
     @OneToOne
     @JoinColumn(name = "contrat_id")
     private Contrat contrat;
+
+
+    public Object getId() {
+        return idReservation;
+    }
 }

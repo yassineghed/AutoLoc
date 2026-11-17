@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.service.observer
         .EmailNotificationObserver;
 import tn.esprit.autoloc.service.observer.SmsNotificationObserver;
-import tn.esprit.autoloc.service.observer.ReservationObserver;
+import tn.esprit.autoloc.service.observer.IReservationObserver;
 
 @Component
 public class NotificationFactory {
@@ -21,24 +21,12 @@ public class NotificationFactory {
         this.smsNotificationObserver = smsNotificationObserver;
     }
 
-    public ReservationObserver creerObservateur(String canal) {
-
-        if (canal == null) {
-            throw new IllegalArgumentException(
-                    "Le canal de notification ne peut pas être null"
-            );
+    public IReservationObserver creerObservateur(String canal) {
+        return switch (canal) {
+            case "SMS" -> smsNotificationObserver;
+            case "EMAIL" -> emailNotificationObserver;
+            default -> throw new IllegalArgumentException(
+                    "Le canal de notification ne peut pas être null");
+        };
         }
-
-        if (canal.equalsIgnoreCase("EMAIL")) {
-            return emailNotificationObserver;
-        }
-
-        if (canal.equalsIgnoreCase("SMS")) {
-            return smsNotificationObserver;
-        }
-
-        throw new IllegalArgumentException(
-                "Canal de notification inconnu : " + canal
-        );
     }
-}

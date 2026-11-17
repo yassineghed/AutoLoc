@@ -1,17 +1,20 @@
 package tn.esprit.autoloc.service.observer;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.domain.Reservation;
 
+@Slf4j
 @Component
-public class SmsNotificationObserver implements ReservationObserver {
-
+public class SmsNotificationObserver implements IReservationObserver {
     @Override
-    public void notifier(Reservation reservation) {
-
-        System.out.println(
-                "Notification SMS pour la réservation : "
-                        + reservation.getIdReservation()
-        );
+    public void onReservationConfirmee(Reservation reservation) {
+        log.info("[SMS] Confirmation envoyee au {} pour la reservation #{}",
+                reservation.getClient().getTelephone(), reservation.getId());
+    }
+    @Override
+    public void onReservationAnnulee(Reservation reservation) {
+        log.info("[SMS] Annulation notifiee au {} pour la reservation #{}",
+                reservation.getClient().getTelephone(), reservation.getId());
     }
 }
