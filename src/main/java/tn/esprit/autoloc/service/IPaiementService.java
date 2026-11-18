@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import java.util.List;
 import tn.esprit.autoloc.domain.Paiement;
+import tn.esprit.autoloc.web.dto.PaiementDTO;
 
 /**
  * Lecture seule : la création, la modification et la suppression d'un paiement
@@ -9,7 +10,7 @@ import tn.esprit.autoloc.domain.Paiement;
  */
 public interface IPaiementService {
 
-    Paiement findById(Long id);
+    PaiementDTO findById(Long id);
 
-    List<Paiement> findAll();
+    List<PaiementDTO> findAll();
 }

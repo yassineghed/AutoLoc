@@ -1,9 +1,11 @@
+
 package tn.esprit.autoloc.testService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import tn.esprit.autoloc.domain.Agence;
+
+import tn.esprit.autoloc.web.dto.AgenceDTO;
 import tn.esprit.autoloc.service.IAgenceService;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,14 +20,14 @@ class AgenceServiceTest {
     void testAgenceService() {
 
         // 1. Création
-        Agence agence = new Agence();
+        AgenceDTO agence = new AgenceDTO();
         agence.setNom("Agence Test");
         agence.setVille("Monastir");
         agence.setAdresse("Centre-ville");
         agence.setTelephone("73111222");
 
-        Agence saved = agenceService.create(agence);
-        Long id = saved.getIdAgence();
+        AgenceDTO saved = agenceService.create(agence);
+        Long id = saved.getId();
 
         assertNotNull(id);
         System.out.println("Agence créée : " + id);
@@ -33,11 +35,11 @@ class AgenceServiceTest {
         // 2. Liste
         assertTrue(
                 agenceService.findAll().stream()
-                        .anyMatch(a -> a.getIdAgence().equals(id))
+                        .anyMatch(a -> id.equals(a.getId()))
         );
 
         // 3. Recherche
-        Agence found = agenceService.findById(id);
+        AgenceDTO found = agenceService.findById(id);
         assertEquals("Agence Test", found.getNom());
 
         // 4. Comptage
@@ -46,10 +48,17 @@ class AgenceServiceTest {
         // 5. Existence
         assertTrue(agenceService.existsById(id));
 
-        // 6. Suppression
+        // 6. Modification
+        saved.setVille("Tunis");
+
+        AgenceDTO updated = agenceService.update(id, saved);
+        assertEquals("Tunis", updated.getVille());
+
+        // 7. Suppression
         agenceService.deleteById(id);
 
         assertFalse(agenceService.existsById(id));
+
         System.out.println("Test AgenceService réussi !");
     }
 }

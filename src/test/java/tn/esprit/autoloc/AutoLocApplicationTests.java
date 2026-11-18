@@ -1,8 +1,10 @@
+
 package tn.esprit.autoloc;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import tn.esprit.autoloc.domain.*;
 import tn.esprit.autoloc.domain.enums.CategorieVehicule;
@@ -12,17 +14,19 @@ import tn.esprit.autoloc.domain.enums.StatutVehicule;
 
 import tn.esprit.autoloc.repository.*;
 import tn.esprit.autoloc.service.IReservationService;
-import tn.esprit.autoloc.service.impl.ReservationServiceImpl;
+
+import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
+import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@Transactional
 class AutoLocApplicationTests {
 
     @Autowired
@@ -34,263 +38,6 @@ class AutoLocApplicationTests {
     @Autowired
     private IVehiculeRepository vehiculeRepository;
 
-
-    // ============================================================
-    // TEST 1 : AGENCE
-    // ============================================================
-
-    @Test
-    void testAgenceRepository() {
-
-        System.out.println("\n========== TEST AGENCE ==========");
-
-        long nombreAvant = agenceRepository.count();
-
-        // 1. Création
-        Agence agence = new Agence();
-        agence.setNom("Agence Test");
-        agence.setAdresse("Tunis");
-
-        // 2. Enregistrement avec save()
-        Agence agenceSaved = agenceRepository.save(agence);
-
-        System.out.println("Agence créée : " + agenceSaved);
-
-        assertNotNull(agenceSaved.getIdAgence());
-
-        // 3. Lecture avec findAll()
-        List<Agence> agences = agenceRepository.findAll();
-
-        System.out.println("Liste des agences : " + agences);
-
-        assertTrue(agences.size() >= nombreAvant + 1);
-
-        // 4. Lecture avec findById()
-        Long id = agenceSaved.getIdAgence();
-
-        Optional<Agence> resultat =
-                agenceRepository.findById(id);
-
-        System.out.println("Agence trouvée : " + resultat);
-
-        assertTrue(resultat.isPresent());
-
-        // 5. Vérification avec existsById()
-        boolean existe = agenceRepository.existsById(id);
-
-        System.out.println("Agence existante : " + existe);
-
-        assertTrue(existe);
-
-        // 6. Comptage avec count()
-        long nombreApres = agenceRepository.count();
-
-        System.out.println("Nombre d'agences : " + nombreApres);
-
-        assertEquals(nombreAvant + 1, nombreApres);
-
-        // 7. Suppression avec deleteById()
-        agenceRepository.deleteById(id);
-
-        // 8. Vérification de la suppression
-        boolean existeApresSuppression =
-                agenceRepository.existsById(id);
-
-        System.out.println(
-                "Agence existe après suppression : "
-                        + existeApresSuppression
-        );
-
-        assertFalse(existeApresSuppression);
-
-        System.out.println("Test Agence réussi.");
-    }
-
-
-    // ============================================================
-    // TEST 2 : CLIENT
-    // ============================================================
-
-    @Test
-    void testClientRepository() {
-
-        System.out.println("\n========== TEST CLIENT ==========");
-
-        long nombreAvant = clientRepository.count();
-
-        // Identifiant unique pour éviter les doublons entre exécutions
-        String suffix = UUID.randomUUID()
-                .toString()
-                .substring(0, 8);
-
-        // 1. Création du premier client
-        Client client1 = new Client();
-        client1.setNom("Ben Ali");
-        client1.setPrenom("Ahmed");
-        client1.setEmail("ahmed." + suffix + "@example.com");
-        client1.setTelephone("22111222");
-        client1.setNumPermis("TN1" + suffix);
-        client1.setDateInscription(LocalDate.now());
-
-        // 2. Création du deuxième client
-        Client client2 = new Client();
-        client2.setNom("Trabelsi");
-        client2.setPrenom("Yassine");
-        client2.setEmail("yassine." + suffix + "@example.com");
-        client2.setTelephone("22333444");
-        client2.setNumPermis("TN2" + suffix);
-        client2.setDateInscription(LocalDate.now());
-
-        // 3. Enregistrement avec save()
-        Client clientSaved1 = clientRepository.save(client1);
-        Client clientSaved2 = clientRepository.save(client2);
-
-        System.out.println("Client 1 créé : " + clientSaved1);
-        System.out.println("Client 2 créé : " + clientSaved2);
-
-        assertNotNull(clientSaved1.getIdClient());
-        assertNotNull(clientSaved2.getIdClient());
-
-        // 4. Lecture avec findAll()
-        List<Client> clients = clientRepository.findAll();
-
-        System.out.println("Liste des clients : " + clients);
-
-        assertTrue(clients.size() >= nombreAvant + 2);
-
-        // 5. Lecture avec findById()
-        Long idClient = clientSaved1.getIdClient();
-
-        Optional<Client> resultat =
-                clientRepository.findById(idClient);
-
-        System.out.println("Client trouvé : " + resultat);
-
-        assertTrue(resultat.isPresent());
-
-        // 6. existsById() avec un identifiant existant
-        boolean existe = clientRepository.existsById(idClient);
-
-        System.out.println("Client existant : " + existe);
-
-        assertTrue(existe);
-
-        // 7. existsById() avec un identifiant inexistant
-        boolean clientInexistant =
-                clientRepository.existsById(-1L);
-
-        System.out.println(
-                "Client avec ID -1 existe : " + clientInexistant
-        );
-
-        assertFalse(clientInexistant);
-
-        // 8. Comptage avec count()
-        long nombreApres = clientRepository.count();
-
-        System.out.println("Nombre de clients : " + nombreApres);
-
-        assertEquals(nombreAvant + 2, nombreApres);
-
-        System.out.println("Test Client réussi.");
-    }
-
-
-    // ============================================================
-    // TEST 3 : VEHICULE
-    // ============================================================
-
-    @Test
-    void testVehiculeRepository() {
-
-        System.out.println("\n========== TEST VEHICULE ==========");
-
-        long nombreAvant = vehiculeRepository.count();
-
-        // 1. Création du véhicule
-        String suffix = UUID.randomUUID()
-                .toString()
-                .substring(0, 8);
-
-        Vehicule vehicule = new Vehicule();
-
-        vehicule.setImmatriculation("TUN-" + suffix);
-        vehicule.setMarque("Toyota");
-        vehicule.setModele("Corolla");
-        vehicule.setCategorie(CategorieVehicule.BERLINE);
-        vehicule.setTarifJournalier(new BigDecimal("120.00"));
-        vehicule.setStatut(StatutVehicule.DISPONIBLE);
-
-        // 2. Enregistrement avec save()
-        Vehicule vehiculeSaved =
-                vehiculeRepository.save(vehicule);
-
-        Long idVehicule = vehiculeSaved.getIdVehicule();
-
-        System.out.println("Véhicule créé : " + vehiculeSaved);
-
-        assertNotNull(idVehicule);
-
-        // 3. Lecture avec findAll()
-        List<Vehicule> vehicules = vehiculeRepository.findAll();
-
-        System.out.println("Liste des véhicules : " + vehicules);
-
-        assertTrue(vehicules.size() >= nombreAvant + 1);
-
-        // 4. Comptage avec count()
-        long nombreApresCreation = vehiculeRepository.count();
-
-        System.out.println(
-                "Nombre de véhicules : " + nombreApresCreation
-        );
-
-        assertEquals(nombreAvant + 1, nombreApresCreation);
-
-        // 5. Modification d'une propriété
-        vehiculeSaved.setTarifJournalier(
-                new BigDecimal("150.00")
-        );
-
-        Vehicule vehiculeUpdated =
-                vehiculeRepository.save(vehiculeSaved);
-
-        System.out.println("Véhicule modifié : " + vehiculeUpdated);
-
-        // 6. Vérification de la modification en base
-        Optional<Vehicule> resultat =
-                vehiculeRepository.findById(idVehicule);
-
-        assertTrue(resultat.isPresent());
-
-        assertEquals(
-                0,
-                new BigDecimal("150.00").compareTo(
-                        resultat.get().getTarifJournalier()
-                )
-        );
-
-        System.out.println(
-                "Nouveau tarif journalier : "
-                        + resultat.get().getTarifJournalier()
-        );
-
-        // 7. Suppression avec deleteById()
-        vehiculeRepository.deleteById(idVehicule);
-
-        // 8. Vérification de la suppression
-        boolean existeApresSuppression =
-                vehiculeRepository.existsById(idVehicule);
-
-        System.out.println(
-                "Véhicule existe après suppression : "
-                        + existeApresSuppression
-        );
-
-        assertFalse(existeApresSuppression);
-
-        System.out.println("Test Vehicule réussi.");
-    }
     @Autowired
     private IEmployeRepository employeRepository;
 
@@ -300,193 +47,381 @@ class AutoLocApplicationTests {
     @Autowired
     private IPaiementRepository paiementRepository;
 
+    @Autowired
+    private IReservationService reservationService;
+
+    // ============================================================
+    // TEST 1 : AGENCE
+    // ============================================================
+
+    @Test
+    void testAgenceRepository() {
+
+        long nombreAvant = agenceRepository.count();
+
+        Agence agence = new Agence();
+        agence.setNom("Agence Test");
+        agence.setVille("Tunis");
+        agence.setAdresse("Centre-ville");
+        agence.setTelephone("73111222");
+
+        Agence saved = agenceRepository.save(agence);
+
+        assertNotNull(saved.getIdAgence());
+
+        Long id = saved.getIdAgence();
+
+        List<Agence> agences = agenceRepository.findAll();
+
+        assertTrue(
+                agences.stream()
+                        .anyMatch(a -> id.equals(a.getIdAgence()))
+        );
+
+        assertEquals(nombreAvant + 1, agenceRepository.count());
+
+        Agence found = agenceRepository.findById(id)
+                .orElseThrow();
+
+        assertEquals("Agence Test", found.getNom());
+
+        assertTrue(agenceRepository.existsById(id));
+
+        agenceRepository.deleteById(id);
+
+        assertFalse(agenceRepository.existsById(id));
+
+        System.out.println("Test Agence réussi !");
+    }
+
+    // ============================================================
+    // TEST 2 : CLIENT
+    // ============================================================
+
+    @Test
+    void testClientRepository() {
+
+        long nombreAvant = clientRepository.count();
+
+        String suffix = UUID.randomUUID()
+                .toString()
+                .substring(0, 8);
+
+        Client client1 = new Client();
+        client1.setNom("Ben Ali");
+        client1.setPrenom("Ahmed");
+        client1.setEmail("ahmed." + suffix + "@example.com");
+        client1.setTelephone("22111222");
+        client1.setNumPermis("TN1" + suffix);
+        client1.setDateInscription(LocalDate.now());
+
+        Client client2 = new Client();
+        client2.setNom("Trabelsi");
+        client2.setPrenom("Yassine");
+        client2.setEmail("yassine." + suffix + "@example.com");
+        client2.setTelephone("22333444");
+        client2.setNumPermis("TN2" + suffix);
+        client2.setDateInscription(LocalDate.now());
+
+        Client saved1 = clientRepository.save(client1);
+        Client saved2 = clientRepository.save(client2);
+
+        assertNotNull(saved1.getIdClient());
+        assertNotNull(saved2.getIdClient());
+
+        List<Client> clients = clientRepository.findAll();
+
+        assertTrue(clients.size() >= nombreAvant + 2);
+
+        Client found = clientRepository
+                .findById(saved1.getIdClient())
+                .orElseThrow();
+
+        assertEquals("Ben Ali", found.getNom());
+
+        assertTrue(
+                clientRepository.existsById(saved1.getIdClient())
+        );
+
+        assertFalse(clientRepository.existsById(-1L));
+
+        assertEquals(nombreAvant + 2, clientRepository.count());
+
+        System.out.println("Test Client réussi !");
+    }
+
+    // ============================================================
+    // TEST 3 : VEHICULE
+    // ============================================================
+
+    @Test
+    void testVehiculeRepository() {
+
+        long nombreAvant = vehiculeRepository.count();
+
+        String suffix = UUID.randomUUID()
+                .toString()
+                .substring(0, 8);
+
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("TUN-" + suffix);
+        vehicule.setMarque("Toyota");
+        vehicule.setModele("Corolla");
+        vehicule.setCategorie(CategorieVehicule.BERLINE);
+        vehicule.setTarifJournalier(new BigDecimal("120.00"));
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+
+        Vehicule saved = vehiculeRepository.save(vehicule);
+
+        Long id = saved.getIdVehicule();
+
+        assertNotNull(id);
+
+        assertTrue(
+                vehiculeRepository.findAll()
+                        .stream()
+                        .anyMatch(v -> id.equals(v.getIdVehicule()))
+        );
+
+        assertEquals(
+                nombreAvant + 1,
+                vehiculeRepository.count()
+        );
+
+        saved.setTarifJournalier(new BigDecimal("150.00"));
+
+        vehiculeRepository.save(saved);
+
+        Vehicule found = vehiculeRepository.findById(id)
+                .orElseThrow();
+
+        assertEquals(
+                0,
+                new BigDecimal("150.00")
+                        .compareTo(found.getTarifJournalier())
+        );
+
+        vehiculeRepository.deleteById(id);
+
+        assertFalse(vehiculeRepository.existsById(id));
+
+        System.out.println("Test Vehicule réussi !");
+    }
+
+    // ============================================================
+    // TEST 4 : EMPLOYE
+    // ============================================================
+
     @Test
     void testEmployeRepository() {
 
-        System.out.println("\n========== TEST EMPLOYE ==========");
-
-        // 1. Création d'un employé
         Employe employe = new Employe();
 
         employe.setNom("Ben Ali");
         employe.setPrenom("Sami");
         employe.setRole(RoleEmploye.values()[0]);
 
-        // 2. Enregistrement avec save()
-        Employe employeSaved = employeRepository.save(employe);
+        Employe saved = employeRepository.save(employe);
 
-        Long id = employeSaved.getIdEmploye();
-
-        System.out.println("Employé créé : " + employeSaved);
+        Long id = saved.getIdEmploye();
 
         assertNotNull(id);
 
-        // 3. Lecture avec findAll()
-        List<Employe> employes = employeRepository.findAll();
-
-        System.out.println("Liste des employés : " + employes);
-
         assertTrue(
-                employes.stream().anyMatch(e -> e.getIdEmploye().equals(id))
+                employeRepository.findAll()
+                        .stream()
+                        .anyMatch(e -> id.equals(e.getIdEmploye()))
         );
 
-        // 4. Lecture avec findById()
-        Optional<Employe> resultat = employeRepository.findById(id);
+        Employe found = employeRepository.findById(id)
+                .orElseThrow();
 
-        System.out.println("Employé trouvé : " + resultat);
+        assertEquals("Ben Ali", found.getNom());
 
-        assertTrue(resultat.isPresent());
-
-        // 5. Vérification avec existsById()
         assertTrue(employeRepository.existsById(id));
 
-        System.out.println("Employé existe : true");
-
-        // 6. Suppression avec deleteById()
         employeRepository.deleteById(id);
 
-        // 7. Vérification de la suppression
         assertFalse(employeRepository.existsById(id));
 
-        System.out.println("Employé supprimé avec succès.");
+        System.out.println("Test Employe réussi !");
     }
 
-
     // ============================================================
-    // TEST 2 : MAINTENANCE
+    // TEST 5 : MAINTENANCE
     // ============================================================
 
     @Test
     void testMaintenanceRepository() {
 
-        System.out.println("\n========== TEST MAINTENANCE ==========");
-
-        // 1. Création d'une maintenance
         Maintenance maintenance = new Maintenance();
 
         maintenance.setDateDebut(LocalDate.now());
         maintenance.setDateFin(LocalDate.now().plusDays(2));
-        maintenance.setDescription("Révision et contrôle du véhicule");
+        maintenance.setDescription(
+                "Révision et contrôle du véhicule"
+        );
 
-        // 2. Enregistrement avec save()
-        Maintenance maintenanceSaved =
+        Maintenance saved =
                 maintenanceRepository.save(maintenance);
 
-        Long id = maintenanceSaved.getIdMaintenance();
-
-        System.out.println("Maintenance créée : " + maintenanceSaved);
+        Long id = saved.getIdMaintenance();
 
         assertNotNull(id);
 
-        // 3. Lecture avec findAll()
-        List<Maintenance> maintenances =
-                maintenanceRepository.findAll();
-
-        System.out.println("Liste des maintenances : " + maintenances);
-
         assertTrue(
-                maintenances.stream()
-                        .anyMatch(m -> m.getIdMaintenance().equals(id))
+                maintenanceRepository.findAll()
+                        .stream()
+                        .anyMatch(m -> id.equals(m.getIdMaintenance()))
         );
 
-        // 4. Lecture avec findById()
-        Optional<Maintenance> resultat =
-                maintenanceRepository.findById(id);
+        Maintenance found = maintenanceRepository.findById(id)
+                .orElseThrow();
 
-        System.out.println("Maintenance trouvée : " + resultat);
+        assertEquals(
+                "Révision et contrôle du véhicule",
+                found.getDescription()
+        );
 
-        assertTrue(resultat.isPresent());
-
-        // 5. Vérification avec existsById()
         assertTrue(maintenanceRepository.existsById(id));
 
-        System.out.println("Maintenance existe : true");
-
-        // 6. Suppression avec deleteById()
         maintenanceRepository.deleteById(id);
 
-        // 7. Vérification de la suppression
         assertFalse(maintenanceRepository.existsById(id));
 
-        System.out.println("Maintenance supprimée avec succès.");
+        System.out.println("Test Maintenance réussi !");
     }
 
-
     // ============================================================
-    // TEST 3 : PAIEMENT
+    // TEST 6 : PAIEMENT
     // ============================================================
 
     @Test
     void testPaiementRepository() {
 
-        System.out.println("\n========== TEST PAIEMENT ==========");
-
-        // 1. Création d'un paiement
         Paiement paiement = new Paiement();
 
         paiement.setMontant(new BigDecimal("250.00"));
         paiement.setDatePaiement(LocalDate.now());
         paiement.setModePaiement(ModePaiement.CARTE);
 
-        // 2. Enregistrement avec save()
-        Paiement paiementSaved = paiementRepository.save(paiement);
+        Paiement saved = paiementRepository.save(paiement);
 
-        Long id = paiementSaved.getIdPaiement();
-
-        System.out.println("Paiement créé : " + paiementSaved);
+        Long id = saved.getIdPaiement();
 
         assertNotNull(id);
 
-        // 3. Lecture avec findAll()
-        List<Paiement> paiements = paiementRepository.findAll();
-
-        System.out.println("Liste des paiements : " + paiements);
-
         assertTrue(
-                paiements.stream()
-                        .anyMatch(p -> p.getIdPaiement().equals(id))
+                paiementRepository.findAll()
+                        .stream()
+                        .anyMatch(p -> id.equals(p.getIdPaiement()))
         );
 
-        // 4. Lecture avec findById()
-        Optional<Paiement> resultat = paiementRepository.findById(id);
+        Paiement found = paiementRepository.findById(id)
+                .orElseThrow();
 
-        System.out.println("Paiement trouvé : " + resultat);
+        assertEquals(
+                0,
+                new BigDecimal("250.00")
+                        .compareTo(found.getMontant())
+        );
 
-        assertTrue(resultat.isPresent());
-
-        // 5. Vérification avec existsById()
         assertTrue(paiementRepository.existsById(id));
 
-        System.out.println("Paiement existe : true");
-
-        // 6. Suppression avec deleteById()
         paiementRepository.deleteById(id);
 
-        // 7. Vérification de la suppression
         assertFalse(paiementRepository.existsById(id));
 
-        System.out.println("Paiement supprimé avec succès.");
+        System.out.println("Test Paiement réussi !");
     }
-    // Test des observateurs de création et annulation de réservations
 
-    @Autowired
-    private IReservationService reservationService;
+    // ============================================================
+    // TEST 7 : RESERVATION + OBSERVER
+    // ============================================================
 
     @Test
-    void ReservationServiceTest() {
+    void reservationServiceTest() {
 
-        Client client = Client.builder()
-                .idClient(31L)
-                .nom("Dupont")
-                .email("jean.dupont@gmail.com")
-                .telephone("0612345678")
-                .build();
+        String suffix = UUID.randomUUID()
+                .toString()
+                .substring(0, 8);
 
-        Reservation reservation = reservationService.creerReservation(client);
+        // 1. Créer un client
+        Client client = new Client();
+        client.setNom("Dupont");
+        client.setPrenom("Jean");
+        client.setEmail("jean." + suffix + "@gmail.com");
+        client.setTelephone("0612345678");
 
-        System.out.println("........");
+        Client savedClient = clientRepository.save(client);
 
-        // 2. Annulation -> déclenche les observateurs d'annulation
-        reservationService.annulerReservation(reservation);
+        // 2. Tester la notification de confirmation
+        ReservationResponseDTO confirmation =
+                reservationService.creerReservation(savedClient);
+
+        assertNotNull(confirmation);
+
+        assertEquals(
+                "CONFIRMEE",
+                String.valueOf(confirmation.getStatut())
+        );
+
+        System.out.println(
+                "Notification de confirmation déclenchée"
+        );
+
+        // 3. Créer un véhicule
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("TEST-" + suffix);
+        vehicule.setMarque("Toyota");
+        vehicule.setModele("Corolla");
+        vehicule.setCategorie(CategorieVehicule.BERLINE);
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+        vehicule.setTarifJournalier(
+                new BigDecimal("120.00")
+        );
+
+        Vehicule savedVehicule =
+                vehiculeRepository.save(vehicule);
+
+        // 4. Préparer une réservation DTO
+        ReservationRequestDTO dto =
+                new ReservationRequestDTO();
+
+        dto.setClientId(savedClient.getIdClient());
+        dto.setVehiculeId(savedVehicule.getIdVehicule());
+        dto.setDateDebut(LocalDate.now().plusDays(1));
+        dto.setDateFin(LocalDate.now().plusDays(5));
+
+        // 5. Créer une réservation
+        ReservationResponseDTO saved =
+                reservationService.create(dto);
+
+        assertNotNull(saved.getId());
+
+        assertEquals(
+                "CONFIRMEE",
+                String.valueOf(saved.getStatut())
+        );
+
+        // 6. Annuler la réservation
+        ReservationResponseDTO annulee =
+                reservationService.annulerReservation(saved.getId());
+
+        assertEquals(
+                "ANNULEE",
+                String.valueOf(annulee.getStatut())
+        );
+
+        // 7. Vérifier le statut dans le service
+        ReservationResponseDTO found =
+                reservationService.findById(saved.getId());
+
+        assertEquals(
+                "ANNULEE",
+                String.valueOf(found.getStatut())
+        );
+
+        System.out.println("Test Observer réussi !");
     }
 }

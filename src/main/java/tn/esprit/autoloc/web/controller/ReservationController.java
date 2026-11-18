@@ -1,13 +1,17 @@
+
 package tn.esprit.autoloc.web.controller;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
+import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.service.IReservationService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/reservations")
@@ -16,38 +20,43 @@ public class ReservationController {
 
     private final IReservationService reservationService;
 
-    // GET /api/reservations
+    // GET /reservations
     @GetMapping
-    public List<Reservation> findAll() {
+    public List<ReservationResponseDTO> findAll() {
         return reservationService.findAll();
     }
 
-    // GET /api/reservations/{id}
+    // "GET /reservations/{id}"
     @GetMapping("/{id}")
-    public Reservation findById(@PathVariable Long id) {
+    public ReservationResponseDTO findById(
+            @PathVariable Long id) {
+
         return reservationService.findById(id);
     }
 
-    // POST /api/reservations
+    // POST /reservations
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation nouvelleReservation) {
-        return reservationService.create(nouvelleReservation);
+    public ReservationResponseDTO create(
+            @Valid @RequestBody ReservationRequestDTO dto) {
+
+        return reservationService.create(dto);
     }
 
-    // PUT /api/reservations/{id}
+    // "PUT /reservations/{id}"
     @PutMapping("/{id}")
-    public Reservation update(
+    public ReservationResponseDTO update(
             @PathVariable Long id,
-            @RequestBody Reservation reservationModifiee) {
+            @Valid @RequestBody ReservationRequestDTO dto) {
 
-        return reservationService.update(id, reservationModifiee);
+        return reservationService.update(id, dto);
     }
 
-    // DELETE /api/reservations/{id}
+    // "DELETE /reservations/{id}"
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) {
+
         reservationService.deleteById(id);
     }
 }

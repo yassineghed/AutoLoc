@@ -1,10 +1,11 @@
+
 package tn.esprit.autoloc.testService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.web.dto.ClientDTO;
 import tn.esprit.autoloc.service.IClientService;
 
 import java.time.LocalDate;
@@ -20,53 +21,57 @@ class ClientServiceTest {
     @Test
     void testClientService() {
 
-        // Créer deux clients
-        Client c1 = new Client();
+        // 1. Créer deux clients avec DTO
+        ClientDTO c1 = new ClientDTO();
         c1.setNom("Ben Ali");
         c1.setPrenom("Ahmed");
         c1.setEmail("ahmed.test@example.com");
         c1.setDateInscription(LocalDate.now());
 
-        Client c2 = new Client();
+        ClientDTO c2 = new ClientDTO();
         c2.setNom("Trabelsi");
         c2.setPrenom("Sami");
         c2.setEmail("sami.test@example.com");
         c2.setDateInscription(LocalDate.now());
 
-        // Enregistrer
-        Client saved1 = clientService.create(c1);
-        Client saved2 = clientService.create(c2);
+        // 2. Enregistrer les clients
+        ClientDTO saved1 = clientService.create(c1);
+        ClientDTO saved2 = clientService.create(c2);
 
-        assertNotNull(saved1.getIdClient());
-        assertNotNull(saved2.getIdClient());
+        assertNotNull(saved1.getId());
+        assertNotNull(saved2.getId());
 
-        // Afficher tous les clients
+        // 3. Afficher tous les clients
         clientService.findAll().forEach(
                 c -> System.out.println(c.getNom())
         );
 
-        // Rechercher un client
-        Client found = clientService.findById(
-                saved1.getIdClient()
-        );
+        // 4. Rechercher un client par son ID
+        ClientDTO found = clientService.findById(saved1.getId());
 
         assertEquals("Ben Ali", found.getNom());
 
-        // Compter les clients
+        // 5. Compter les clients
         assertTrue(clientService.count() >= 2);
 
-        // Vérifier l'existence
-        assertTrue(
-                clientService.existsById(saved1.getIdClient())
+        // 6. Vérifier l'existence
+        assertTrue(clientService.existsById(saved1.getId()));
+
+        // 7. Modifier un client
+        saved1.setTelephone("22123456");
+
+        ClientDTO updated = clientService.update(
+                saved1.getId(), saved1
         );
 
-        // Supprimer les clients créés
-        clientService.deleteById(saved1.getIdClient());
-        clientService.deleteById(saved2.getIdClient());
+        assertEquals("22123456", updated.getTelephone());
 
-        assertFalse(
-                clientService.existsById(saved1.getIdClient())
-        );
+        // 8. Supprimer les clients créés
+        clientService.deleteById(saved1.getId());
+        clientService.deleteById(saved2.getId());
+
+        assertFalse(clientService.existsById(saved1.getId()));
+        assertFalse(clientService.existsById(saved2.getId()));
 
         System.out.println("Test ClientService réussi !");
     }

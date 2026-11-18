@@ -1,13 +1,16 @@
+
 package tn.esprit.autoloc.web.controller;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.web.dto.AgenceDTO;
 import tn.esprit.autoloc.service.IAgenceService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/agences")
@@ -17,27 +20,27 @@ public class AgenceController {
     private final IAgenceService agenceService;
 
     @GetMapping
-    public List<Agence> findAll() {
+    public List<AgenceDTO> findAll() {
         return agenceService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Agence findById(@PathVariable Long id) {
+    public AgenceDTO findById(@PathVariable Long id) {
         return agenceService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Agence create(@RequestBody Agence agence) {
-        return agenceService.create(agence);
+    public AgenceDTO create(@Valid @RequestBody AgenceDTO dto) {
+        return agenceService.create(dto);
     }
 
     @PutMapping("/{id}")
-    public Agence update(
+    public AgenceDTO update(
             @PathVariable Long id,
-            @RequestBody Agence agence) {
+            @Valid @RequestBody AgenceDTO dto) {
 
-        return agenceService.update(id, agence);
+        return agenceService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")

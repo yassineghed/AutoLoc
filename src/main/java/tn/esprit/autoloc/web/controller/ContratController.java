@@ -1,13 +1,16 @@
+
 package tn.esprit.autoloc.web.controller;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.service.IContratService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/contrats")
@@ -16,34 +19,37 @@ public class ContratController {
 
     private final IContratService contratService;
 
-    // GET /api/contrats
+    // GET /contrats
     @GetMapping
-    public List<Contrat> findAll() {
+    public List<ContratDTO> findAll() {
         return contratService.findAll();
     }
 
-    // GET /api/contrats/{id}
+    // "GET /contrats/{id}"
     @GetMapping("/{id}")
-    public Contrat findById(@PathVariable Long id) {
+    public ContratDTO findById(@PathVariable Long id) {
         return contratService.findById(id);
     }
 
-    // POST /api/contrats
+    // POST /contrats
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat nouveauContrat) {
-        return contratService.create(nouveauContrat);
+    public ContratDTO create(
+            @Valid @RequestBody ContratDTO dto) {
+
+        return contratService.create(dto);
     }
 
+    // "PUT /contrats/{id}"
     @PutMapping("/{id}")
-    public Contrat update(
+    public ContratDTO update(
             @PathVariable Long id,
-            @RequestBody Contrat contratModifie) {
+            @Valid @RequestBody ContratDTO dto) {
 
-        return contratService.update(id, contratModifie);
+        return contratService.update(id, dto);
     }
 
-    // DELETE /api/contrats/{id}
+    // "DELETE /contrats/{id}"
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) {

@@ -1,13 +1,16 @@
+
 package tn.esprit.autoloc.web.controller;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.service.IVehiculeService;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/vehicules")
@@ -16,38 +19,60 @@ public class VehiculeController {
 
     private final IVehiculeService vehiculeService;
 
-    // GET /api/vehicules
+    // GET /vehicules
     @GetMapping
-    public List<Vehicule> findAll() {
+    public List<VehiculeDTO> findAll() {
         return vehiculeService.findAll();
     }
 
-    // GET /api/vehicules/{id}
+    // "GET /vehicules/{id}"
     @GetMapping("/{id}")
-    public Vehicule findById(@PathVariable Long id) {
+    public VehiculeDTO findById(@PathVariable Long id) {
         return vehiculeService.findById(id);
     }
 
-    // POST /api/vehicules
+    // POST /vehicules
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule create(@RequestBody Vehicule nouveauVehicule) {
-        return vehiculeService.create(nouveauVehicule);
+    public VehiculeDTO create(
+            @Valid @RequestBody VehiculeDTO dto) {
+
+        return vehiculeService.create(dto);
     }
 
-    // PUT /api/vehicules/{id}
+    // "PUT /vehicules/{id}"
     @PutMapping("/{id}")
-    public Vehicule update(
+    public VehiculeDTO update(
             @PathVariable Long id,
-            @RequestBody Vehicule vehiculeModifie) {
+            @Valid @RequestBody VehiculeDTO dto) {
 
-        return vehiculeService.update(id, vehiculeModifie);
+        return vehiculeService.update(id, dto);
     }
 
-    // DELETE /api/vehicules/{id}
+    // "DELETE /vehicules/{id}"
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable Long id) {
         vehiculeService.deleteById(id);
+    }
+
+    // 'PUT /vehicules/{vehiculeId}/agences/{agenceId}'
+    @PutMapping("/{vehiculeId}/agences/{agenceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void affecterVehiculeAAgence(
+            @PathVariable Long vehiculeId,
+            @PathVariable Long agenceId) {
+
+        vehiculeService.affecterVehiculeAAgence(
+                vehiculeId, agenceId);
+    }
+
+    // "PUT /vehicules/{vehiculeId}/desaffecter"
+    @PutMapping("/{vehiculeId}/desaffecter")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void desaffecterVehiculeDeAgence(
+            @PathVariable Long vehiculeId) {
+
+        vehiculeService.desaffecterVehiculeDeAgence(vehiculeId);
     }
 }

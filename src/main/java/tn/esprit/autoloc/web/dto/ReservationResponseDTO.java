@@ -1,0 +1,31 @@
+package tn.esprit.autoloc.web.dto;
+
+import lombok.*;
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ReservationResponseDTO {
+
+    private Long id;
+
+    private LocalDate dateDebut;
+
+    private LocalDate dateFin;
+
+    private String statut;
+
+    private Long clientId;
+
+    private String clientNomComplet;
+
+    private Long vehiculeId;
+
+    private String vehiculeImmatriculation;
+
+    private Double tarifEstime;
+}
+

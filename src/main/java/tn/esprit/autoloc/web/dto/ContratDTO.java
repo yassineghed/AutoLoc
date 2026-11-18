@@ -1,0 +1,25 @@
+
+package tn.esprit.autoloc.web.dto;
+
+import jakarta.validation.constraints.*;
+import lombok.*;
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ContratDTO {
+
+    private Long id;
+
+    private LocalDate dateSignature;
+
+    @PositiveOrZero(message = "Le montant total doit être positif ou nul")
+    private Double montantTotal;
+
+    private Boolean valide;
+
+    private Long reservationId;
+}
