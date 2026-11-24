@@ -2,20 +2,26 @@ package tn.esprit.autoloc.service.observer;
 
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.service.factory.NotificationFactory;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Component
 public class ReservationSubject {
     private final List<IReservationObserver> observers;
-    public ReservationSubject(List<IReservationObserver> observers) {
-        this.observers = new ArrayList<>(observers);
+
+    public ReservationSubject(NotificationFactory notificationFactory) {
+        this.observers = List.of(
+                notificationFactory.creerObservateur("EMAIL"),
+                notificationFactory.creerObservateur("SMS")
+        );
     }
+
     public void notifierConfirmation(Reservation reservation) {
-        observers.forEach(o -> o.onReservationConfirmee(reservation));
+        observers.forEach(observer -> observer.onReservationConfirmee(reservation));
     }
+
     public void notifierAnnulation(Reservation reservation) {
-        observers.forEach(o -> o.onReservationAnnulee(reservation));
+        observers.forEach(observer -> observer.onReservationAnnulee(reservation));
     }
 }

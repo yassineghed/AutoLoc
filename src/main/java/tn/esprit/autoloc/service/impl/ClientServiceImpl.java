@@ -107,6 +107,15 @@ public class ClientServiceImpl implements IClientService {
         clientRepository.deleteById(id);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientDTO> rechercherParNom(String nom) {
+        return clientRepository.findByNomContaining(nom)
+                .stream()
+                .map(clientMapper::toDto)
+                .toList();
+    }
+    
     private void verifierClient(Client client) {
 
         if (client.getNom() == null ||

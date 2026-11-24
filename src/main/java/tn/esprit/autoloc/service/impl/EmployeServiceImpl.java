@@ -2,6 +2,9 @@ package tn.esprit.autoloc.service.impl;
 
 import java.util.List;
 
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.repository.IAgenceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +18,7 @@ import tn.esprit.autoloc.service.IEmployeService;
 public class EmployeServiceImpl implements IEmployeService {
 
     private final IEmployeRepository employeRepository;
+    private final IAgenceRepository agenceRepository;
 
     @Override
     public Employe create(Employe employe) {
@@ -55,6 +59,11 @@ public class EmployeServiceImpl implements IEmployeService {
     }
 
     @Override
+    public List<Employe> rechercherParNom(String nom) {
+        return employeRepository.findByNomContaining(nom);
+    }
+
+    @Override
     public List<Employe> findAll() {
         return employeRepository.findAll();
     }
@@ -86,5 +95,41 @@ public class EmployeServiceImpl implements IEmployeService {
         }
 
         employeRepository.deleteById(id);
+    }
+
+
+    @Override
+    @Transactional
+    public void affecterEmployeAAgence(Long employeId, Long agenceId) {
+        Employe employe = employeRepository.findById(employeId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employe", employeId)
+                );
+
+        Agence agence = agenceRepository.findById(agenceId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Agence", agenceId)
+                );
+
+        employe.setAgence(agence);
+        employeRepository.save(employe);
+    }
+
+    @Override
+    @Transactional
+    public void desaffecterEmployeDeAgence(Long employeId) {
+        Employe employe = employeRepository.findById(employeId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Employe", employeId)
+                );
+
+        if (employe.getAgence() == null) {
+            throw new IllegalArgumentException(
+                    "Cet employé n'est affecté à aucune agence"
+            );
+        }
+
+        employe.setAgence(null);
+        employeRepository.save(employe);
     }
 }

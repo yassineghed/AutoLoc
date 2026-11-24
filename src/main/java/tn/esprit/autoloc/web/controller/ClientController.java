@@ -39,6 +39,10 @@ public class ClientController {
 
         return clientService.create(dto);
     }
+    @GetMapping("/recherche")
+    public List<ClientDTO> rechercherParNom(@RequestParam String nom) {
+        return clientService.rechercherParNom(nom);
+    }
 
     // "PUT /clients/{id}"
     @PutMapping("/{id}")

@@ -1,6 +1,7 @@
 
 package tn.esprit.autoloc.service.impl;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.web.dto.ChiffreAffaireAgenceDTO;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.web.mapper.ContratMapper;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -64,6 +66,12 @@ public class ContratServiceImpl implements IContratService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<ChiffreAffaireAgenceDTO> chiffreAffaireParAgence() {
+        return contratRepository.chiffreAffaireParAgence();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ContratDTO findById(Long id) {
 
         Contrat contrat = contratRepository.findById(id)
@@ -74,6 +82,13 @@ public class ContratServiceImpl implements IContratService {
         return contratMapper.toDto(contrat);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Contrat> trouverContratsAEcheanceProche(
+            LocalDate aujourdhui, LocalDate dateLimite) {
+        return contratRepository.trouverContratsAEcheanceProche(aujourdhui, dateLimite);
+    }
+    
     @Override
     @Transactional(readOnly = true)
     public List<ContratDTO> findAll() {

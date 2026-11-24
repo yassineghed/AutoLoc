@@ -21,6 +21,18 @@ public class EmployeController {
     public List<Employe> findAll() {
         return employeService.findAll();
     }
+    @PutMapping("/{employeId}/agences/{agenceId}")
+    public void affecterEmployeAAgence(
+            @PathVariable Long employeId,
+            @PathVariable Long agenceId) {
+        employeService.affecterEmployeAAgence(employeId, agenceId);
+    }
+
+    @PutMapping("/{employeId}/desaffecter")
+    public void desaffecterEmployeDeAgence(
+            @PathVariable Long employeId) {
+        employeService.desaffecterEmployeDeAgence(employeId);
+    }
 
     // GET /api/employes/{id}
     @GetMapping("/{id}")
@@ -28,6 +40,11 @@ public class EmployeController {
         return employeService.findById(id);
     }
 
+    @GetMapping("/recherche")
+    public List<Employe> rechercherParNom(@RequestParam String nom) {
+        return employeService.rechercherParNom(nom);
+    }
+    
     // POST /api/employes
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

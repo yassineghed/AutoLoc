@@ -11,6 +11,6 @@ import tn.esprit.autoloc.web.dto.PaiementDTO;
 public interface IPaiementService {
 
     PaiementDTO findById(Long id);
-
+    List<PaiementDTO> rechercherParContrat(Long contratId);
     List<PaiementDTO> findAll();
 }

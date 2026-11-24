@@ -21,7 +21,10 @@ public class PaiementController {
     public List<PaiementDTO> findAll() {
         return paiementService.findAll();
     }
-
+    @GetMapping("/contrat")
+    public List<PaiementDTO> rechercherParContrat(@RequestParam Long contratId) {
+        return paiementService.rechercherParContrat(contratId);
+    }
     // "GET /paiements/{id}"
     @GetMapping("/{id}")
     public PaiementDTO findById(@PathVariable Long id) {

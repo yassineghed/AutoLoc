@@ -1,14 +1,21 @@
 
 package tn.esprit.autoloc.web.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import tn.esprit.autoloc.domain.enums.CategorieVehicule;
+import tn.esprit.autoloc.domain.enums.StatutVehicule;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.service.IVehiculeService;
 
@@ -39,6 +46,36 @@ public class VehiculeController {
 
         return vehiculeService.create(dto);
     }
+    @GetMapping("/recherche")
+    public List<VehiculeDTO> rechercherParVilleEtCategorie(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie) {
+        return vehiculeService.findByAgenceVilleAndCategorie(ville, categorie);
+    }
+    @GetMapping("/a-releaser")
+    public List<VehiculeDTO> trouverVehiculesAReleaser(
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate aujourdhui) {
+        return vehiculeService.trouverVehiculesAReleaser(aujourdhui);
+    }
+    @GetMapping("/disponibles")
+    public List<VehiculeDTO> rechercherDisponibles(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.rechercherVehiculesDisponibles(
+                ville, categorie, dateDebut, dateFin);
+    }
+    @GetMapping("/statut")
+    public Page<VehiculeDTO> rechercherParStatut(
+            @RequestParam StatutVehicule statut,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
+        return vehiculeService.findByStatut(
+                statut, PageRequest.of(page, size, Sort.by("idVehicule")));
+    }
 
     // "PUT /vehicules/{id}"
     @PutMapping("/{id}")
@@ -47,6 +84,10 @@ public class VehiculeController {
             @Valid @RequestBody VehiculeDTO dto) {
 
         return vehiculeService.update(id, dto);
+    }
+    @GetMapping("/ville")
+    public List<VehiculeDTO> rechercherParVille(@RequestParam String ville) {
+        return vehiculeService.findByAgenceVille(ville);
     }
 
     // "DELETE /vehicules/{id}"

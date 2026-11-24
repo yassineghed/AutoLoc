@@ -19,4 +19,7 @@ public interface IClientService {
     long count();
 
     boolean existsById(Long id);
+
+    List<ClientDTO> rechercherParNom(String nom);
+
 }

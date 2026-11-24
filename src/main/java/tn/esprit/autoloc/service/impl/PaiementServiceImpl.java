@@ -17,11 +17,20 @@ import tn.esprit.autoloc.service.IPaiementService;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class PaiementServiceImpl implements IPaiementService {
+public
+class PaiementServiceImpl implements IPaiementService {
 
     private final IPaiementRepository paiementRepository;
     private final PaiementMapper paiementMapper;
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaiementDTO> rechercherParContrat(Long contratId) {
+        return paiementRepository.findByContrat_IdContrat(contratId)
+                .stream()
+                .map(paiementMapper::toDto)
+                .toList();
+    }
     @Override
     public PaiementDTO findById(Long id) {
 

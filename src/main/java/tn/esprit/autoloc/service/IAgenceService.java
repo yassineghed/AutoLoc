@@ -12,6 +12,8 @@ public interface IAgenceService {
 
     List<AgenceDTO> findAll();
 
+    List<AgenceDTO> rechercherParNom(String nom);
+    
     AgenceDTO update(Long id, AgenceDTO dto);
 
     void deleteById(Long id);

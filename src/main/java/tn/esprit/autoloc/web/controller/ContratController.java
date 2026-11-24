@@ -1,14 +1,17 @@
 
 package tn.esprit.autoloc.web.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.service.IContratService;
 
@@ -29,6 +32,13 @@ public class ContratController {
     @GetMapping("/{id}")
     public ContratDTO findById(@PathVariable Long id) {
         return contratService.findById(id);
+    }
+
+    @GetMapping("/echeance-proche")
+    public List<Contrat> trouverContratsAEcheanceProche(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aujourdhui,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateLimite) {
+        return contratService.trouverContratsAEcheanceProche(aujourdhui, dateLimite);
     }
 
     // POST /contrats

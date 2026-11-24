@@ -5,16 +5,19 @@ import java.time.LocalDate;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.domain.enums.StatutReservation;
 
 import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
 import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.web.dto.TopClientDTO;
 import tn.esprit.autoloc.web.mapper.ReservationMapper;
 
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -25,6 +28,7 @@ import tn.esprit.autoloc.repository.IReservationRepository;
 
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.service.observer.ReservationSubject;
+import tn.esprit.autoloc.service.factory.TarificationStrategyFactory;
 
 @Service
 @RequiredArgsConstructor
@@ -33,9 +37,11 @@ public class ReservationServiceImpl implements IReservationService {
 
     private final ReservationSubject reservationSubject;
     private final IReservationRepository reservationRepository;
+    private final TarificationStrategyFactory tarificationStrategyFactory;
     private final IClientRepository clientRepository;
     private final IVehiculeRepository vehiculeRepository;
     private final ReservationMapper reservationMapper;
+
 
     @Override
     public ReservationResponseDTO create(ReservationRequestDTO dto) {
@@ -69,7 +75,6 @@ public class ReservationServiceImpl implements IReservationService {
                 );
 
         Reservation reservation = new Reservation();
-
         reservation.setClient(client);
         reservation.setVehicule(vehicule);
         reservation.setDateDebut(dto.getDateDebut());
@@ -78,8 +83,35 @@ public class ReservationServiceImpl implements IReservationService {
 
         Reservation saved = reservationRepository.save(reservation);
 
-        return reservationMapper.toDto(saved);
+        ReservationResponseDTO response = reservationMapper.toDto(saved);
+
+        response.setTarifEstime(
+                tarificationStrategyFactory
+                        .resolve(saved)
+                        .calculerTarif(vehicule, saved)
+                        .doubleValue()
+        );
+
+        reservationSubject.notifierConfirmation(saved);
+
+        return response;
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopClientDTO> topClients(Pageable pageable) {
+        return reservationRepository.topClients(pageable);
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> rechercherParStatut(StatutReservation statut) {
+        return reservationRepository.findByStatut(statut)
+                .stream()
+                .map(reservationMapper::toDto)
+                .toList();
+    }
+
 
     @Override
     public ReservationResponseDTO creerReservation(Client client) {

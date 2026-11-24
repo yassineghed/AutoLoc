@@ -1,14 +1,19 @@
 
 package tn.esprit.autoloc.service.impl;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.enums.CategorieVehicule;
+import tn.esprit.autoloc.domain.enums.StatutVehicule;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -126,6 +131,24 @@ public class VehiculeServiceImpl implements IVehiculeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> rechercherVehiculesDisponibles(
+            String ville, CategorieVehicule categorie,
+            LocalDate dateDebut, LocalDate dateFin) {
+
+        if (!dateDebut.isBefore(dateFin)) {
+            throw new IllegalArgumentException(
+                    "La date de fin doit être après la date de début");
+        }
+
+        return vehiculeRepository
+                .rechercherVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
     public void deleteById(Long id) {
 
         if (!vehiculeRepository.existsById(id)) {
@@ -162,6 +185,39 @@ public class VehiculeServiceImpl implements IVehiculeService {
         vehiculeRepository.save(vehicule);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findByAgenceVille(String ville) {
+        return vehiculeRepository.findByAgenceVille(ville)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<VehiculeDTO> findByStatut(StatutVehicule statut, Pageable pageable) {
+        return vehiculeRepository.findByStatut(statut, pageable)
+                .map(vehiculeMapper::toDto);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findByAgenceVilleAndCategorie(String ville, CategorieVehicule categorie) {
+        return vehiculeRepository.findByAgence_VilleAndCategorie(ville, categorie)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> trouverVehiculesAReleaser(LocalDate aujourdhui) {
+        return vehiculeRepository.trouverVehiculesAReleaser(aujourdhui)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
+    }
+    
     @Override
     public void desaffecterVehiculeDeAgence(Long vehiculeId) {
 

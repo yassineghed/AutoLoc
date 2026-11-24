@@ -38,7 +38,14 @@ public class AgenceServiceImpl implements IAgenceService {
 
         return agenceMapper.toDto(saved);
     }
-
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceDTO> rechercherParNom(String nom) {
+        return agenceRepository.findByNomContaining(nom)
+                .stream()
+                .map(agenceMapper::toDto)
+                .toList();
+    }
     @Override
     @Transactional(readOnly = true)
     public AgenceDTO findById(Long id) {
