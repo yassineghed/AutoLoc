@@ -1,13 +1,14 @@
 package tn.esprit.autoloc.web.controller;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.service.IEmployeService;
-
-import java.util.List;
+import tn.esprit.autoloc.web.dto.EmployeDTO;
 
 @RestController
 @RequestMapping("/employes")
@@ -16,55 +17,55 @@ public class EmployeController {
 
     private final IEmployeService employeService;
 
-    // GET /api/employes
     @GetMapping
-    public List<Employe> findAll() {
-        return employeService.findAll();
+    public ResponseEntity<List<EmployeDTO>> findAll() {
+        return ResponseEntity.ok(employeService.findAll());
     }
-    @PutMapping("/{employeId}/agences/{agenceId}")
-    public void affecterEmployeAAgence(
-            @PathVariable Long employeId,
-            @PathVariable Long agenceId) {
+
+    @GetMapping("/{id}")
+    public ResponseEntity<EmployeDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(employeService.findById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<EmployeDTO> create(@Valid @RequestBody EmployeDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(employeService.create(dto));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<EmployeDTO> update(
+            @PathVariable Long id, @Valid @RequestBody EmployeDTO dto) {
+        return ResponseEntity.ok(employeService.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
+        employeService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/count")
+    public ResponseEntity<Long> count() {
+        return ResponseEntity.ok(employeService.count());
+    }
+
+    @PutMapping("/{employeId}/affecter/{agenceId}")
+    public ResponseEntity<Void> affecter(
+            @PathVariable Long employeId, @PathVariable Long agenceId) {
         employeService.affecterEmployeAAgence(employeId, agenceId);
+        return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{employeId}/desaffecter")
-    public void desaffecterEmployeDeAgence(
-            @PathVariable Long employeId) {
+    public ResponseEntity<Void> desaffecter(@PathVariable Long employeId) {
         employeService.desaffecterEmployeDeAgence(employeId);
+        return ResponseEntity.noContent().build();
     }
 
-    // GET /api/employes/{id}
-    @GetMapping("/{id}")
-    public Employe findById(@PathVariable Long id) {
-        return employeService.findById(id);
-    }
-
-    @GetMapping("/recherche")
-    public List<Employe> rechercherParNom(@RequestParam String nom) {
-        return employeService.rechercherParNom(nom);
-    }
-    
-    // POST /api/employes
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Employe create(@RequestBody Employe nouvelEmploye) {
-        return employeService.create(nouvelEmploye);
-    }
-
-    // PUT /api/employes/{id}
-    @PutMapping("/{id}")
-    public Employe update(
-            @PathVariable Long id,
-            @RequestBody Employe employeModifie) {
-
-        return employeService.update(id, employeModifie);
-    }
-
-    // DELETE /api/employes/{id}
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) {
-        employeService.deleteById(id);
+    @GetMapping("/agence")
+    public ResponseEntity<List<EmployeDTO>> findByAgenceNom(
+            @RequestParam String nomAgence) {
+        return ResponseEntity.ok(employeService.findByAgenceNom(nomAgence));
     }
 }

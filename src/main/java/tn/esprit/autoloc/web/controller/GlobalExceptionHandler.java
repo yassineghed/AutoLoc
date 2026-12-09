@@ -1,44 +1,51 @@
 package tn.esprit.autoloc.web.controller;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException ex) {
-        return error(HttpStatus.NOT_FOUND, ex.getMessage());
+    public ResponseEntity<Map<String, Object>> handleNotFound(
+            ResourceNotFoundException exception) {
+        return buildResponse(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> handleBadRequest(IllegalArgumentException ex) {
-        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    public ResponseEntity<Map<String, Object>> handleBadRequest(
+            IllegalArgumentException exception) {
+        return buildResponse(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
-        String message = ex.getBindingResult().getFieldErrors().stream()
-                .map(fieldError -> fieldError.getDefaultMessage())
-                .collect(Collectors.joining("; "));
-        return error(HttpStatus.BAD_REQUEST, message);
+    public ResponseEntity<Map<String, String>> handleValidation(
+            MethodArgumentNotValidException exception) {
+        Map<String, String> erreurs = new HashMap<>();
+
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                erreurs.put(error.getField(), error.getDefaultMessage()));
+
+        return ResponseEntity.badRequest().body(erreurs);
     }
 
-    private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status)
-                .body(Map.of(
-                        "statut", status.value(),
-                        "message", message,
-                        "horodatage", LocalDateTime.now().toString()
-                ));
+    private ResponseEntity<Map<String, Object>> buildResponse(
+            HttpStatus status, String message) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("statut", status.value());
+        body.put("message", message);
+        body.put("horodatage", OffsetDateTime.now(ZoneOffset.UTC).toString());
+
+        return ResponseEntity.status(status).body(body);
     }
 }

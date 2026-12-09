@@ -1,5 +1,9 @@
 package tn.esprit.autoloc.testService;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,10 +17,6 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.web.dto.ReservationRequestDTO;
 import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -34,7 +34,7 @@ class ReservationServiceTest {
     private IReservationService reservationService;
 
     @Test
-    void creationEtAnnulationDeclenchentLesNotifications() {
+    void creeUneReservationEnAttenteAvecTarifPuisLAnnule() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
 
         Client client = new Client();
@@ -53,22 +53,23 @@ class ReservationServiceTest {
         vehicule.setTarifJournalier(new BigDecimal("120.00"));
         vehicule = vehiculeRepository.save(vehicule);
 
+        LocalDate debut = LocalDate.now().plusDays(1);
         ReservationRequestDTO demande = new ReservationRequestDTO();
         demande.setClientId(client.getIdClient());
         demande.setVehiculeId(vehicule.getIdVehicule());
-        demande.setDateDebut(LocalDate.now().plusDays(1));
-        demande.setDateFin(LocalDate.now().plusDays(5));
+        demande.setDateDebut(debut);
+        demande.setDateFin(debut.plusDays(4));
 
         ReservationResponseDTO creee = reservationService.create(demande);
 
         assertNotNull(creee.getId());
-        assertEquals("CONFIRMEE", creee.getStatut());
+        assertEquals("EN_ATTENTE", creee.getStatut());
         assertNotNull(creee.getTarifEstime());
         assertTrue(creee.getTarifEstime() > 0);
 
-        ReservationResponseDTO annulee =
-                reservationService.annulerReservation(creee.getId());
+        reservationService.annulerReservation(creee.getId());
 
+        ReservationResponseDTO annulee = reservationService.findById(creee.getId());
         assertEquals("ANNULEE", annulee.getStatut());
     }
 }

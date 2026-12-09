@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import tn.esprit.autoloc.web.mapper.EmployeMapper;
 
 class AffectationServiceTest {
 
@@ -38,8 +39,11 @@ class AffectationServiceTest {
         agenceRepository = mock(IAgenceRepository.class);
         vehiculeService = new VehiculeServiceImpl(
                 vehiculeRepository, agenceRepository, mock(VehiculeMapper.class));
-        employeService = new EmployeServiceImpl(employeRepository, agenceRepository);
-    }
+        employeService = new EmployeServiceImpl(
+                employeRepository,
+                agenceRepository,
+                mock(EmployeMapper.class)
+        );    }
 
     @Test
     void affecteOuTransfereUnVehiculeVersUneAgence() {

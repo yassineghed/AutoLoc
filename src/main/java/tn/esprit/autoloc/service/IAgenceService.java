@@ -1,7 +1,8 @@
-
 package tn.esprit.autoloc.service;
 
 import java.util.List;
+import java.util.Optional;
+
 import tn.esprit.autoloc.web.dto.AgenceDTO;
 
 public interface IAgenceService {
@@ -12,8 +13,6 @@ public interface IAgenceService {
 
     List<AgenceDTO> findAll();
 
-    List<AgenceDTO> rechercherParNom(String nom);
-    
     AgenceDTO update(Long id, AgenceDTO dto);
 
     void deleteById(Long id);
@@ -21,4 +20,6 @@ public interface IAgenceService {
     long count();
 
     boolean existsById(Long id);
+
+    Optional<AgenceDTO> findByVille(String ville);
 }

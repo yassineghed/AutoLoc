@@ -1,7 +1,7 @@
-
 package tn.esprit.autoloc.service;
 
 import java.util.List;
+
 import tn.esprit.autoloc.web.dto.ClientDTO;
 
 public interface IClientService {
@@ -20,6 +20,5 @@ public interface IClientService {
 
     boolean existsById(Long id);
 
-    List<ClientDTO> rechercherParNom(String nom);
-
+    List<ClientDTO> findByNomContaining(String nom);
 }

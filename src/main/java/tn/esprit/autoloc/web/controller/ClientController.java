@@ -1,16 +1,14 @@
-
 package tn.esprit.autoloc.web.controller;
 
 import java.util.List;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import tn.esprit.autoloc.web.dto.ClientDTO;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientDTO;
 
 @RestController
 @RequestMapping("/clients")
@@ -19,44 +17,48 @@ public class ClientController {
 
     private final IClientService clientService;
 
-    // GET /clients
-    @GetMapping
-    public List<ClientDTO> findAll() {
-        return clientService.findAll();
-    }
-
-    // "GET /clients/{id}"
-    @GetMapping("/{id}")
-    public ClientDTO findById(@PathVariable Long id) {
-        return clientService.findById(id);
-    }
-
-    // POST /clients
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ClientDTO create(
-            @Valid @RequestBody ClientDTO dto) {
-
-        return clientService.create(dto);
-    }
-    @GetMapping("/recherche")
-    public List<ClientDTO> rechercherParNom(@RequestParam String nom) {
-        return clientService.rechercherParNom(nom);
+    public ResponseEntity<ClientDTO> create(@Valid @RequestBody ClientDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(clientService.create(dto));
     }
 
-    // "PUT /clients/{id}"
+    @GetMapping("/{id}")
+    public ResponseEntity<ClientDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(clientService.findById(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ClientDTO>> findAll() {
+        return ResponseEntity.ok(clientService.findAll());
+    }
+
     @PutMapping("/{id}")
-    public ClientDTO update(
+    public ResponseEntity<ClientDTO> update(
             @PathVariable Long id,
             @Valid @RequestBody ClientDTO dto) {
-
-        return clientService.update(id, dto);
+        return ResponseEntity.ok(clientService.update(id, dto));
     }
 
-    // "DELETE /clients/{id}"
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         clientService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/count")
+    public ResponseEntity<Long> count() {
+        return ResponseEntity.ok(clientService.count());
+    }
+
+    @GetMapping("/exists/{id}")
+    public ResponseEntity<Boolean> existsById(@PathVariable Long id) {
+        return ResponseEntity.ok(clientService.existsById(id));
+    }
+
+    @GetMapping("/nom")
+    public ResponseEntity<List<ClientDTO>> findByNomContaining(
+            @RequestParam String nom) {
+        return ResponseEntity.ok(clientService.findByNomContaining(nom));
     }
 }

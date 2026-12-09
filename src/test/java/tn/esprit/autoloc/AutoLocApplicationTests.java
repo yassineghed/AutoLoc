@@ -341,87 +341,39 @@ class AutoLocApplicationTests {
 
     @Test
     void reservationServiceTest() {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
 
-        String suffix = UUID.randomUUID()
-                .toString()
-                .substring(0, 8);
-
-        // 1. Créer un client
         Client client = new Client();
         client.setNom("Dupont");
         client.setPrenom("Jean");
         client.setEmail("jean." + suffix + "@gmail.com");
         client.setTelephone("0612345678");
-
         Client savedClient = clientRepository.save(client);
 
-        // 2. Tester la notification de confirmation
-        ReservationResponseDTO confirmation =
-                reservationService.creerReservation(savedClient);
-
-        assertNotNull(confirmation);
-
-        assertEquals(
-                "CONFIRMEE",
-                String.valueOf(confirmation.getStatut())
-        );
-
-        System.out.println(
-                "Notification de confirmation déclenchée"
-        );
-
-        // 3. Créer un véhicule
         Vehicule vehicule = new Vehicule();
         vehicule.setImmatriculation("TEST-" + suffix);
         vehicule.setMarque("Toyota");
         vehicule.setModele("Corolla");
         vehicule.setCategorie(CategorieVehicule.BERLINE);
         vehicule.setStatut(StatutVehicule.DISPONIBLE);
-        vehicule.setTarifJournalier(
-                new BigDecimal("120.00")
-        );
+        vehicule.setTarifJournalier(new BigDecimal("120.00"));
+        Vehicule savedVehicule = vehiculeRepository.save(vehicule);
 
-        Vehicule savedVehicule =
-                vehiculeRepository.save(vehicule);
-
-        // 4. Préparer une réservation DTO
-        ReservationRequestDTO dto =
-                new ReservationRequestDTO();
-
+        LocalDate demain = LocalDate.now().plusDays(1);
+        ReservationRequestDTO dto = new ReservationRequestDTO();
         dto.setClientId(savedClient.getIdClient());
         dto.setVehiculeId(savedVehicule.getIdVehicule());
-        dto.setDateDebut(LocalDate.now().plusDays(1));
-        dto.setDateFin(LocalDate.now().plusDays(5));
+        dto.setDateDebut(demain);
+        dto.setDateFin(demain.plusDays(4));
 
-        // 5. Créer une réservation
-        ReservationResponseDTO saved =
-                reservationService.create(dto);
+        ReservationResponseDTO reservation = reservationService.create(dto);
 
-        assertNotNull(saved.getId());
+        assertNotNull(reservation.getId());
+        assertEquals("EN_ATTENTE", String.valueOf(reservation.getStatut()));
 
-        assertEquals(
-                "CONFIRMEE",
-                String.valueOf(saved.getStatut())
-        );
+        reservationService.annulerReservation(reservation.getId());
 
-        // 6. Annuler la réservation
-        ReservationResponseDTO annulee =
-                reservationService.annulerReservation(saved.getId());
-
-        assertEquals(
-                "ANNULEE",
-                String.valueOf(annulee.getStatut())
-        );
-
-        // 7. Vérifier le statut dans le service
-        ReservationResponseDTO found =
-                reservationService.findById(saved.getId());
-
-        assertEquals(
-                "ANNULEE",
-                String.valueOf(found.getStatut())
-        );
-
-        System.out.println("Test Observer réussi !");
+        ReservationResponseDTO annulee = reservationService.findById(reservation.getId());
+        assertEquals("ANNULEE", String.valueOf(annulee.getStatut()));
     }
 }

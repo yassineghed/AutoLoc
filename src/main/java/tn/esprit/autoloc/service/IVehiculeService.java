@@ -1,4 +1,3 @@
-
 package tn.esprit.autoloc.service;
 
 import java.time.LocalDate;
@@ -17,22 +16,35 @@ public interface IVehiculeService {
     VehiculeDTO findById(Long id);
 
     List<VehiculeDTO> findAll();
-    List<VehiculeDTO> trouverVehiculesAReleaser(LocalDate aujourdhui);
-    Page<VehiculeDTO> findByStatut(StatutVehicule statut, Pageable pageable);
-    List<VehiculeDTO> findByAgenceVilleAndCategorie(String ville, CategorieVehicule categorie);
-    List<VehiculeDTO> findByAgenceVille(String ville);
-
-    long count();
-    List<VehiculeDTO> rechercherVehiculesDisponibles(
-            String ville, CategorieVehicule categorie,
-            LocalDate dateDebut, LocalDate dateFin);
-    boolean existsById(Long id);
 
     VehiculeDTO update(Long id, VehiculeDTO dto);
 
     void deleteById(Long id);
 
+    long count();
+
+    boolean existsById(Long id);
+
     void affecterVehiculeAAgence(Long vehiculeId, Long agenceId);
 
     void desaffecterVehiculeDeAgence(Long vehiculeId);
+
+    List<VehiculeDTO> findByAgenceVille(String ville);
+
+    List<VehiculeDTO> findByAgenceVilleAndCategorie(
+            String ville, CategorieVehicule categorie);
+
+    Page<VehiculeDTO> findByStatut(StatutVehicule statut, Pageable pageable);
+
+    List<VehiculeDTO> rechercherVehiculesDisponibles(
+            String ville, CategorieVehicule categorie,
+            LocalDate dateDebut, LocalDate dateFin);
+
+    List<VehiculeDTO> trouverVehiculesAReleaser(LocalDate aujourdhui);
+
+    List<VehiculeDTO> findAllByOrderByTarifJournalierAsc();
+
+    boolean existsByIdVehiculeAndStatut(Long vehiculeId, StatutVehicule statut);
+
+    long countByStatut(StatutVehicule statut);
 }

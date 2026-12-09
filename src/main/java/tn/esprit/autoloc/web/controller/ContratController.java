@@ -1,68 +1,78 @@
-
 package tn.esprit.autoloc.web.controller;
 
 import java.time.LocalDate;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import tn.esprit.autoloc.domain.Contrat;
-import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ContratCreationDTO;
+import tn.esprit.autoloc.web.dto.ContratDTO;
 
 @RestController
 @RequestMapping("/contrats")
 @RequiredArgsConstructor
+@Tag(name = "Contrats", description = "Gestion des contrats")
 public class ContratController {
 
     private final IContratService contratService;
 
-    // GET /contrats
-    @GetMapping
-    public List<ContratDTO> findAll() {
-        return contratService.findAll();
+    @PostMapping
+    @Operation(summary = "Créer un contrat")
+    public ResponseEntity<ContratDTO> create(
+            @Valid @RequestBody ContratCreationDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(contratService.create(dto));
     }
 
-    // "GET /contrats/{id}"
+    @GetMapping
+    @Operation(summary = "Lister tous les contrats")
+    public ResponseEntity<List<ContratDTO>> findAll() {
+        return ResponseEntity.ok(contratService.findAll());
+    }
+
     @GetMapping("/{id}")
-    public ContratDTO findById(@PathVariable Long id) {
-        return contratService.findById(id);
+    @Operation(summary = "Consulter un contrat par ID")
+    public ResponseEntity<ContratDTO> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(contratService.findById(id));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Modifier un contrat")
+    public ResponseEntity<ContratDTO> update(
+            @PathVariable Long id,
+            @Valid @RequestBody ContratDTO dto) {
+        return ResponseEntity.ok(contratService.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer un contrat")
+    public void deleteById(@PathVariable Long id) {
+        contratService.deleteById(id);
+    }
+
+    @GetMapping("/count")
+    @Operation(summary = "Compter les contrats")
+    public long count() {
+        return contratService.count();
     }
 
     @GetMapping("/echeance-proche")
-    public List<Contrat> trouverContratsAEcheanceProche(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate aujourdhui,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateLimite) {
-        return contratService.trouverContratsAEcheanceProche(aujourdhui, dateLimite);
-    }
-
-    // POST /contrats
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ContratDTO create(
-            @Valid @RequestBody ContratDTO dto) {
-
-        return contratService.create(dto);
-    }
-
-    // "PUT /contrats/{id}"
-    @PutMapping("/{id}")
-    public ContratDTO update(
-            @PathVariable Long id,
-            @Valid @RequestBody ContratDTO dto) {
-
-        return contratService.update(id, dto);
-    }
-
-    // "DELETE /contrats/{id}"
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) {
-        contratService.deleteById(id);
+    public ResponseEntity<List<ContratDTO>> trouverContratsAEcheanceProche(
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate aujourdhui,
+            @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dateLimite) {
+        return ResponseEntity.ok(
+                contratService.trouverContratsAEcheanceProche(aujourdhui, dateLimite));
     }
 }
