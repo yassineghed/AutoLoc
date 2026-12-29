@@ -98,6 +98,13 @@ public class VehiculeController {
     public ResponseEntity<List<VehiculeDTO>> findAllByOrderByTarifJournalierAsc() {
         return ResponseEntity.ok(vehiculeService.findAllByOrderByTarifJournalierAsc());
     }
+    @GetMapping("/test-performance")
+    public ResponseEntity<String> testerPerformanceAOP() {
+        long iterations = vehiculeService.testerPerformanceAOP();
+        return ResponseEntity.ok(
+                "Test terminé. Nombre d'itérations : " + iterations
+        );
+    }
 
     @GetMapping("/disponibles")
     public ResponseEntity<List<VehiculeDTO>> rechercherVehiculesDisponibles(

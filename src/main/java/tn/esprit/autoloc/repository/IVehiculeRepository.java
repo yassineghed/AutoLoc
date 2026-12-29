@@ -37,13 +37,13 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
     select distinct v from Vehicule v join v.reservations r
     where v.statut = tn.esprit.autoloc.domain.enums.StatutVehicule.LOUE
       and r.statut = tn.esprit.autoloc.domain.enums.StatutReservation.CONFIRMEE
-      and r.dateFin <= :aujourdhui
+      and r.dateFin < :aujourdhui
       and not exists (
           select active.idReservation from Reservation active
           where active.vehicule = v
             and active.statut = tn.esprit.autoloc.domain.enums.StatutReservation.CONFIRMEE
             and active.dateDebut <= :aujourdhui
-            and active.dateFin > :aujourdhui
+            and active.dateFin >= :aujourdhui
       )
     """)
     List<Vehicule> trouverVehiculesAReleaser(

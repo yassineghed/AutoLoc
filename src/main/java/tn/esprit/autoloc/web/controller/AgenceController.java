@@ -40,6 +40,12 @@ public class AgenceController {
         return ResponseEntity.ok(agenceService.update(id, dto));
     }
 
+    @GetMapping("/test-exception")
+    public ResponseEntity<Void> testerExceptionAOP() {
+        agenceService.testerExceptionAOP();
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         agenceService.deleteById(id);

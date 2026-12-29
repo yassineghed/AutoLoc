@@ -185,6 +185,17 @@ public class VehiculeServiceImpl implements IVehiculeService {
         return vehiculeRepository.countByStatut(statut);
     }
 
+    @Override
+    public long testerPerformanceAOP() {
+        long debut = System.nanoTime();
+        long compteur = 0;
+// Boucle temporaire : charge CPU pendant environ 1,5 seconde
+        while (System.nanoTime() - debut < 1_500_000_000L) {
+            compteur++;
+        }
+        return compteur;
+    }
+
     private Vehicule trouverVehicule(Long id) {
         return vehiculeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicule", id));

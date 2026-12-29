@@ -46,5 +46,7 @@ public interface IVehiculeService {
 
     boolean existsByIdVehiculeAndStatut(Long vehiculeId, StatutVehicule statut);
 
+    long testerPerformanceAOP();
+
     long countByStatut(StatutVehicule statut);
 }

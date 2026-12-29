@@ -34,6 +34,13 @@ public class AgenceServiceImpl implements IAgenceService {
     }
 
     @Override
+    public void testerExceptionAOP() {
+        throw new IllegalStateException(
+                "Exception volontaire pour tester ExceptionHandlingAspect"
+        );
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public AgenceDTO findById(Long id) {
         Agence agence = agenceRepository.findById(id)

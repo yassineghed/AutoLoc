@@ -22,4 +22,6 @@ public interface IAgenceService {
     boolean existsById(Long id);
 
     Optional<AgenceDTO> findByVille(String ville);
+
+    void testerExceptionAOP();
 }
