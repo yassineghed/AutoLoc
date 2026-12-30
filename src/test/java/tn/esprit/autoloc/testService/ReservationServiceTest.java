@@ -72,4 +72,39 @@ class ReservationServiceTest {
         ReservationResponseDTO annulee = reservationService.findById(creee.getId());
         assertEquals("ANNULEE", annulee.getStatut());
     }
+    @Test
+    void refuseReservationSansDates() {
+        ReservationRequestDTO dto = new ReservationRequestDTO();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> reservationService.create(dto)
+        );
+    }
+
+    @Test
+    void refuseReservationAvecDatePassee() {
+        ReservationRequestDTO dto = new ReservationRequestDTO();
+
+        dto.setDateDebut(LocalDate.now().minusDays(2));
+        dto.setDateFin(LocalDate.now().plusDays(2));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> reservationService.create(dto)
+        );
+    }
+
+    @Test
+    void refuseReservationAvecDateFinInvalide() {
+        ReservationRequestDTO dto = new ReservationRequestDTO();
+
+        dto.setDateDebut(LocalDate.now().plusDays(5));
+        dto.setDateFin(LocalDate.now().plusDays(2));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> reservationService.create(dto)
+        );
+    }
 }

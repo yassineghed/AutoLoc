@@ -139,14 +139,28 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
     private void verifierDates(ReservationRequestDTO dto) {
+        verifierDatesObligatoires(dto);
+        verifierDateDebut(dto);
+        verifierDateFin(dto);
+    }
+
+    private void verifierDatesObligatoires(ReservationRequestDTO dto) {
         if (dto.getDateDebut() == null || dto.getDateFin() == null) {
-            throw new IllegalArgumentException("Les dates sont obligatoires");
+            throw new IllegalArgumentException(
+                    "Les dates sont obligatoires");
         }
+    }
 
-        if (dto.getDateDebut().isBefore(LocalDate.now(ZoneId.of("Africa/Tunis")))) {
-            throw new IllegalArgumentException("La date de début ne peut pas être passée");
+    private void verifierDateDebut(ReservationRequestDTO dto) {
+        if (dto.getDateDebut().isBefore(
+                LocalDate.now(ZoneId.of("Africa/Tunis")))) {
+
+            throw new IllegalArgumentException(
+                    "La date de début ne peut pas être passée");
         }
+    }
 
+    private void verifierDateFin(ReservationRequestDTO dto) {
         if (!dto.getDateFin().isAfter(dto.getDateDebut())) {
             throw new IllegalArgumentException(
                     "La date de fin doit être postérieure à la date de début");
